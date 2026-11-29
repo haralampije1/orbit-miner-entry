@@ -4,7 +4,7 @@
 // screenshots/ from beside this file to /output and writes /output/dossier.json, the summary the
 // judge reads, with the vendored make.fun library.
 //
-import { cpSync, existsSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, writeFileSync, rmSync, readdirSync, copyFileSync, chmodSync, lstatSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildDossier, DossierError } from './vendor/makefun-game.ts';
@@ -18,10 +18,25 @@ if (existsSync(out)) {
   rmSync(out, { recursive: true, force: true });
   mkdirSync(out, { recursive: true });
 }
-cpSync(join(here, 'game'), join(out, 'game'), { recursive: true });
+// Copy with writable mode (grader runs on read-only /bot, copies preserve mode 0444)
+function copyRecursiveWritable(src: string, dest: string) {
+  const entries = readdirSync(src, { withFileTypes: true });
+  mkdirSync(dest, { recursive: true });
+  for (const entry of entries) {
+    const srcPath = join(src, entry.name);
+    const destPath = join(dest, entry.name);
+    if (entry.isDirectory()) {
+      copyRecursiveWritable(srcPath, destPath);
+    } else {
+      copyFileSync(srcPath, destPath);
+      chmodSync(destPath, 0o644);
+    }
+  }
+}
+copyRecursiveWritable(join(here, 'game'), join(out, 'game'));
 mkdirSync(join(out, 'screenshots'), { recursive: true });
 if (existsSync(join(here, 'screenshots'))) {
-  cpSync(join(here, 'screenshots'), join(out, 'screenshots'), { recursive: true });
+  copyRecursiveWritable(join(here, 'screenshots'), join(out, 'screenshots'));
 }
 
 // The scorer's own caps (reference/gate.json): only text_max_bytes shapes the bytes; the others refuse an entry the
