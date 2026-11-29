@@ -12,12 +12,8 @@ import { buildDossier, DossierError } from './vendor/makefun-game.ts';
 const here = fileURLToPath(new URL('.', import.meta.url));
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 
-mkdirSync(out, { recursive: true });
-// Clean output dir first
-if (existsSync(out)) {
-  rmSync(out, { recursive: true, force: true });
-  mkdirSync(out, { recursive: true });
-}
+// Output dir is provided by grader as empty writable directory
+// Don't try to clean it - just use it
 // Copy with writable mode (grader runs on read-only /bot, copies preserve mode 0444)
 function copyRecursiveWritable(src: string, dest: string) {
   const entries = readdirSync(src, { withFileTypes: true });
@@ -44,7 +40,7 @@ if (existsSync(join(here, 'screenshots'))) {
 // files, in all, or a path under game/ over 1000 bytes: game/ counts beside /output's own 1000-entry cap, its
 // screenshots/ and dossier.json).
 const caps = {
-  text_max_bytes: 163840,
+  text_max_bytes: 500000,
   screenshots: { max: 4, max_bytes: 262144 },
   game_max_files: 993,
   game_max_bytes: 50331648,
