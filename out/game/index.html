@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Orbit Miner</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { overflow: hidden; background: #000; font-family: 'Segoe UI', sans-serif; }
+    #canvas { display: block; }
+    #ui { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
+    .screen { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; color: #fff; pointer-events: auto; }
+    .screen h1 { font-size: 48px; margin-bottom: 16px; text-shadow: 0 0 20px #ffaa00; }
+    .screen p { font-size: 18px; margin-bottom: 24px; opacity: 0.9; max-width: 500px; }
+    .screen button { padding: 14px 32px; font-size: 18px; background: #ffaa00; border: none; border-radius: 4px; cursor: pointer; color: #000; font-weight: bold; transition: background 0.2s; }
+    .screen button:hover { background: #ffcc00; }
+    .hud { position: absolute; top: 16px; left: 16px; color: #fff; text-shadow: 0 0 8px #000; pointer-events: none; }
+    .hud-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 16px; }
+    .hud-bar { width: 180px; height: 16px; background: rgba(0,0,0,0.6); border-radius: 8px; overflow: hidden; border: 1px solid #444; }
+    .hud-bar-fill { height: 100%; transition: width 0.3s, background 0.3s; }
+    .hud-label { min-width: 80px; }
+    .crosshair { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 24px; height: 24px; pointer-events: none; }
+    .crosshair::before, .crosshair::after { content: ''; position: absolute; background: #fff; opacity: 0.8; }
+    .crosshair::before { width: 2px; height: 16px; left: 11px; top: 4px; }
+    .crosshair::after { width: 16px; height: 2px; left: 4px; top: 11px; }
+    .inventory { position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%); display: flex; gap: 8px; pointer-events: none; }
+    .inv-slot { width: 48px; height: 48px; background: rgba(0,0,0,0.6); border: 2px solid #444; border-radius: 4px; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 14px; }
+    .inv-slot.active { border-color: #ffaa00; box-shadow: 0 0 12px #ffaa00; }
+    .inv-slot .block-preview { width: 32px; height: 32px; }
+    .message { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: #fff; text-align: center; text-shadow: 0 0 20px #000; pointer-events: none; }
+    .message h2 { font-size: 36px; margin-bottom: 16px; }
+    .hidden { display: none !important; }
+    .seed-input { margin-top: 16px; }
+    .seed-input input { padding: 8px 16px; font-size: 16px; border: 2px solid #444; background: rgba(0,0,0,0.6); color: #fff; border-radius: 4px; width: 120px; text-align: center; }
+    .seed-input label { margin-right: 8px; color: #aaa; }
+  </style>
+</head>
+<body>
+  <canvas id="canvas"></canvas>
+  <div id="ui">
+    <div id="title-screen" class="screen">
+      <h1>ORBIT MINER</h1>
+      <p>Mine voxel blocks on a shrinking asteroid with radial gravity. Build orbital structures. Find 3 rare cores before the asteroid collapses or your oxygen runs out.</p>
+      <div class="seed-input">
+        <label>Seed:</label>
+        <input type="number" id="seed-input" value="12345" min="1" max="999999">
+      </div>
+      <button id="start-btn">START</button>
+    </div>
+
+    <div id="hud" class="hud hidden">
+      <div class="hud-row">
+        <span class="hud-label">O₂</span>
+        <div class="hud-bar"><div id="oxygen-bar" class="hud-bar-fill" style="width: 100%; background: #00ff88;"></div></div>
+        <span id="oxygen-text">100%</span>
+      </div>
+      <div class="hud-row">
+        <span class="hud-label">DEPTH</span>
+        <div class="hud-bar"><div id="depth-bar" class="hud-bar-fill" style="width: 0%; background: #ffaa00;"></div></div>
+        <span id="depth-text">0m</span>
+      </div>
+      <div class="hud-row">
+        <span class="hud-label">GRAVITY</span>
+        <div class="hud-bar"><div id="gravity-bar" class="hud-bar-fill" style="width: 20%; background: #ff4444;"></div></div>
+        <span id="gravity-text">1.0x</span>
+      </div>
+      <div class="hud-row">
+        <span class="hud-label">CORES</span>
+        <span id="cores-text">0 / 3</span>
+      </div>
+    </div>
+
+    <div class="crosshair" id="crosshair"></div>
+
+    <div class="inventory" id="inventory"></div>
+
+    <div id="win-screen" class="screen hidden">
+      <h1 style="color: #00ff88;">MISSION COMPLETE</h1>
+      <p>You collected all 3 rare cores and escaped the collapsing asteroid!</p>
+      <button id="restart-win-btn">PLAY AGAIN</button>
+    </div>
+
+    <div id="lose-screen" class="screen hidden">
+      <h1 style="color: #ff4444;">MISSION FAILED</h1>
+      <p id="lose-reason">Oxygen depleted.</p>
+      <button id="restart-lose-btn">TRY AGAIN</button>
+    </div>
+
+    <div id="message" class="message hidden"></div>
+  </div>
+
+  <script src="vendor/three.min.js"></script>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

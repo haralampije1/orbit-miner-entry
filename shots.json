@@ -1,0 +1,7 @@
+{
+  "shots": [
+    { "name": "1-start.jpg", "params": "?shot=start&seed=12345", "description": "Title screen with game name and seed input" },
+    { "name": "2-play.jpg", "params": "?shot=play&seed=12345", "description": "Gameplay view with HUD, asteroid, and crosshair" },
+    { "name": "3-end.jpg", "params": "?shot=end&seed=12345", "description": "Win screen showing mission complete" }
+  ]
+}
